@@ -1,0 +1,458 @@
+{
+  "format": "dotrino-cards/1",
+  "id": "cuarenta",
+  "name": {
+    "es": "Cuarenta",
+    "en": "Cuarenta (40)"
+  },
+  "description": {
+    "es": "El juego de naipes del Ecuador, por equipos. Levanta cartas de la mesa con la del mismo valor (o con dos que sumen ese valor) y sigue la escalera. Caída y limpia valen 2. Gana el equipo que llega a 40.",
+    "en": "Ecuador's card game, in teams. Capture table cards with one of the same value (or two that add up to it) and keep the run going. Caída and limpia are worth 2. First team to 40 wins."
+  },
+  "notes": {
+    "es": "Versión de reglas: sin corte inicial, sin ventana de robo y sin cartas expuestas fuera de turno.",
+    "en": "Rules version: no initial cut, no steal window and no out-of-turn exposed cards."
+  },
+  "players": {
+    "min": 2,
+    "max": 4
+  },
+  "teams": 2,
+  "vars": {
+    "game": {
+      "score": [
+        0,
+        0
+      ],
+      "lastCard": null
+    }
+  },
+  "zones": {
+    "deck": {
+      "owner": "shared",
+      "visibility": "none",
+      "label": {
+        "es": "Baraja",
+        "en": "Deck"
+      }
+    },
+    "table": {
+      "owner": "shared",
+      "visibility": "all",
+      "layout": "row",
+      "label": {
+        "es": "Mesa",
+        "en": "Table"
+      }
+    },
+    "hand": {
+      "owner": "player",
+      "visibility": "owner",
+      "label": {
+        "es": "Mano",
+        "en": "Hand"
+      }
+    },
+    "pile": {
+      "owner": "player",
+      "visibility": "none",
+      "layout": "stack",
+      "label": {
+        "es": "Cartón",
+        "en": "Captured"
+      }
+    }
+  },
+  "cards": [
+    {
+      "zone": "deck",
+      "product": [
+        [
+          {
+            "suit": "♦",
+            "red": true
+          },
+          {
+            "suit": "♥",
+            "red": true
+          },
+          {
+            "suit": "♠",
+            "red": false
+          },
+          {
+            "suit": "♣",
+            "red": false
+          }
+        ],
+        [
+          {
+            "rank": "A",
+            "seq": 1,
+            "sum": 1
+          },
+          {
+            "rank": "2",
+            "seq": 2,
+            "sum": 2
+          },
+          {
+            "rank": "3",
+            "seq": 3,
+            "sum": 3
+          },
+          {
+            "rank": "4",
+            "seq": 4,
+            "sum": 4
+          },
+          {
+            "rank": "5",
+            "seq": 5,
+            "sum": 5
+          },
+          {
+            "rank": "6",
+            "seq": 6,
+            "sum": 6
+          },
+          {
+            "rank": "7",
+            "seq": 7,
+            "sum": 7
+          },
+          {
+            "rank": "J",
+            "seq": 8,
+            "sum": null
+          },
+          {
+            "rank": "Q",
+            "seq": 9,
+            "sum": null
+          },
+          {
+            "rank": "K",
+            "seq": 10,
+            "sum": null
+          }
+        ]
+      ]
+    }
+  ],
+  "functions": {
+    "fillsRun": {
+      "params": [
+        "cards",
+        "v",
+        "atBase"
+      ],
+      "body": "count(cards) == 0 || any(cards, c => c.seq == v && fillsRun(without(cards, c), v + 1, false)) || (atBase && v <= 7 && any(cards, a => a.sum != null && any(without(cards, a), b => b.sum != null && a.sum + b.sum == v && fillsRun(without(cards, [a, b]), v + 1, false))))"
+    },
+    "teamCount": {
+      "params": [
+        "t"
+      ],
+      "body": "sum(filter(players, p => p.team == t), p => zone('pile', p).count)"
+    },
+    "carton": {
+      "params": [
+        "n"
+      ],
+      "body": "n < 20 ? 0 : ((n - 14) % 2 == 1 ? n - 13 : n - 14)"
+    },
+    "sameRank": {
+      "params": [
+        "hand",
+        "c"
+      ],
+      "body": "count(filter(hand, d => d.rank == c.rank))"
+    }
+  },
+  "procedures": {
+    "deal": {
+      "params": [],
+      "do": [
+        {
+          "deal": "5",
+          "from": "zone('deck')",
+          "to": "hand"
+        },
+        {
+          "forEach": "players",
+          "as": "p",
+          "do": [
+            {
+              "let": {
+                "best": "max(zone('hand', p), c => sameRank(zone('hand', p), c))"
+              }
+            },
+            {
+              "if": "best >= 4",
+              "then": [
+                {
+                  "add": "game.score[p.team]",
+                  "value": "4"
+                },
+                {
+                  "log": {"es": "Doble ronda", "en": "Double ronda"}
+                }
+              ],
+              "else": [
+                {
+                  "if": "best == 3",
+                  "then": [
+                    {
+                      "add": "game.score[p.team]",
+                      "value": "2"
+                    },
+                    {
+                      "log": {"es": "Ronda", "en": "Ronda"}
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "refill": {
+      "params": [],
+      "do": [
+        {
+          "if": "all(players, p => zone('hand', p).count == 0)",
+          "then": [
+            {
+              "if": "zone('deck').count > 0",
+              "then": [
+                {
+                  "call": "deal"
+                }
+              ],
+              "else": [
+                {
+                  "forEach": "[0, 1]",
+                  "as": "t",
+                  "do": [
+                    {
+                      "if": "game.score[t] < 30",
+                      "then": [
+                        {
+                          "add": "game.score[t]",
+                          "value": "carton(teamCount(t))"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "log": {"es": "Cartón", "en": "Captured cards counted"}
+                },
+                {
+                  "move": "zone('table')",
+                  "to": "zone('deck')"
+                },
+                {
+                  "forEach": "players",
+                  "as": "p",
+                  "do": [
+                    {
+                      "move": "zone('pile', p)",
+                      "to": "zone('deck')"
+                    }
+                  ]
+                },
+                {
+                  "shuffle": "zone('deck')"
+                },
+                {
+                  "set": "game.lastCard",
+                  "to": "null"
+                },
+                {
+                  "call": "deal"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "setup": [
+    {
+      "shuffle": "zone('deck')"
+    },
+    {
+      "call": "deal"
+    }
+  ],
+  "turn": {
+    "first": "random(count(players))",
+    "phases": [
+      {
+        "id": "main",
+        "actions": [
+          "play"
+        ]
+      }
+    ]
+  },
+  "actions": {
+    "play": {
+      "label": {
+        "es": "Jugar",
+        "en": "Play"
+      },
+      "params": [
+        {
+          "name": "card",
+          "type": "card",
+          "label": {
+            "es": "Carta",
+            "en": "Card"
+          },
+          "options": "zone('hand', me)"
+        },
+        {
+          "name": "captured",
+          "type": "cards",
+          "label": {
+            "es": "Levantar",
+            "en": "Capture"
+          },
+          "min": 0,
+          "options": "zone('table')"
+        }
+      ],
+      "if": "count(captured) == 0 || fillsRun(captured, card.seq, true)",
+      "error": "bad-capture",
+      "onInvalid": [
+        {
+          "forEach": "[0, 1]",
+          "as": "t",
+          "do": [
+            {
+              "if": "t != me.team",
+              "then": [
+                {
+                  "add": "game.score[t]",
+                  "value": "10"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "log": {"es": "Levante inválido: +10 al otro equipo", "en": "Invalid capture: +10 to the other team"}
+        },
+        {
+          "move": "card",
+          "to": "zone('table')"
+        },
+        {
+          "set": "game.lastCard",
+          "to": "null"
+        },
+        {
+          "call": "refill"
+        },
+        {
+          "endTurn": true
+        }
+      ],
+      "do": [
+        {
+          "if": "count(captured) == 0",
+          "then": [
+            {
+              "move": "card",
+              "to": "zone('table')"
+            },
+            {
+              "set": "game.lastCard",
+              "to": "card.id"
+            }
+          ],
+          "else": [
+            {
+              "let": {
+                "caida": "game.lastCard != null && any(captured, c => c.id == game.lastCard && c.seq == card.seq)"
+              }
+            },
+            {
+              "move": "captured",
+              "to": "zone('pile', me)"
+            },
+            {
+              "move": "card",
+              "to": "zone('pile', me)"
+            },
+            {
+              "if": "caida",
+              "then": [
+                {
+                  "add": "game.score[me.team]",
+                  "value": "2"
+                },
+                {
+                  "log": {"es": "Caída", "en": "Caída"}
+                }
+              ]
+            },
+            {
+              "if": "zone('table').count == 0",
+              "then": [
+                {
+                  "add": "game.score[me.team]",
+                  "value": "2"
+                },
+                {
+                  "log": {"es": "Limpia", "en": "Limpia"}
+                }
+              ]
+            },
+            {
+              "set": "game.lastCard",
+              "to": "null"
+            }
+          ]
+        },
+        {
+          "call": "refill"
+        },
+        {
+          "endTurn": true
+        }
+      ]
+    }
+  },
+  "end": [
+    {
+      "if": "any([0, 1], t => game.score[t] >= 40)",
+      "winners": "filter(players, p => game.score[p.team] >= 40)",
+      "reason": "forty"
+    }
+  ],
+  "display": {
+    "title": "this.rank + this.suit",
+    "color": "this.red ? '#c0392b' : '#1f2933'",
+    "player": [
+      {
+        "label": {
+          "es": "Puntos",
+          "en": "Points"
+        },
+        "value": "game.score[this.team]"
+      },
+      {
+        "label": {
+          "es": "Cartón",
+          "en": "Captured"
+        },
+        "value": "teamCount(this.team)"
+      }
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+/* Estilos comunes de la app, con los tokens del tema (@dotrino/theme). */
+body { margin: 0; background: var(--dt-bg); color: var(--dt-text); font-family: var(--dt-font); }
+h2, h3 { font-family: var(--dt-font-brand); }
+.muted { color: var(--dt-text-dim); }
+button { font: inherit; }
+button.primary, button.ghost, button.danger, button.action, button.choice {
+  padding: 8px 14px; border-radius: var(--dt-radius-pill); cursor: pointer; border: 1px solid transparent; font-weight: 600;
+}
+button.primary, button.action { background: var(--dt-accent); color: var(--dt-accent-ink); }
+button.primary:hover, button.action:hover { background: var(--dt-accent-press); }
+button.ghost, button.choice { background: transparent; color: var(--dt-accent); border-color: var(--dt-line); }
+button.danger { background: var(--dt-error); color: var(--dt-error-ink); }
+button.sm { padding: 4px 10px; font-size: 0.85rem; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+button.choice { font-size: 1.1rem; min-width: 44px; }

@@ -1,0 +1,46 @@
+{
+  "name": "@dotrino/cards",
+  "version": "0.1.0",
+  "description": "Card game engine driven by rules: cards, zones, turns, actions and triggers described as data (JSON), playable locally or online through @dotrino/lobby.",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./rules/*": "./rules/*",
+    "./LANGUAGE.md": "./LANGUAGE.md"
+  },
+  "files": [
+    "src",
+    "rules",
+    "README.md",
+    "LANGUAGE.md"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "type-check": "tsc -p tsconfig.json"
+  },
+  "keywords": [
+    "dotrino",
+    "cards",
+    "card-game",
+    "rules-engine",
+    "sandbox"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/imdotrino/dotrino-cards.git",
+    "directory": "engine"
+  },
+  "homepage": "https://cards.dotrino.com",
+  "engines": {
+    "node": ">=18"
+  },
+  "types": "./src/index.d.ts",
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

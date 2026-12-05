@@ -1,0 +1,70 @@
+# Publica @dotrino/cards (la carpeta engine/) DESDE CI, no desde el portátil de nadie.
+#
+# Sin token: npm cambia un credencial efímero por la identidad OIDC de esta ejecución
+# (publicación de confianza) y firma la procedencia él solo. La confianza se declara en
+# npm, por paquete, con:
+#   npm trust github @dotrino/cards --file release.yml --repo imdotrino/dotrino-cards
+# **El nombre de este archivo tiene que coincidir exacto.**
+#
+# Se dispara con un tag `engine-vX.Y.Z` (este repo también tiene la PWA, que se despliega
+# por deploy.yml con cada push a main). Y un SBOM por release (CUMPLIMIENTO.md §2).
+name: Release engine
+
+on:
+  push:
+    tags: ['engine-v*']
+
+permissions:
+  contents: write      # crear la release y subirle el SBOM
+  id-token: write      # OIDC: la publicación de confianza y la atestación
+  attestations: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: engine
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          # La publicación de confianza pide npm ≥11.5.1; Node 22 trae npm 10, por eso se sube.
+          node-version: 22
+          cache: npm
+          cache-dependency-path: engine/package-lock.json
+          registry-url: https://registry.npmjs.org
+
+      - run: npm i -g npm@latest
+      - run: npm ci
+
+      # El tag tiene que decir la misma versión que el package.json.
+      - name: El tag coincide con la versión
+        run: test "engine-v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+
+      # Los tipos, en modo estricto, y LAS PRUEBAS ANTES DE PUBLICAR.
+      - run: npm run type-check
+      - run: npm test
+      # El registro de compatibilidad (dotrino-roadmap, CONVENCIONES §14). Va antes de publicar.
+      - run: npx --yes @dotrino/roadmap@latest check
+
+      - name: SBOM (CycloneDX)
+        run: |
+          npx --yes @cyclonedx/cyclonedx-npm@latest \
+            --omit dev --output-format JSON \
+            --output-file "sbom-cards-$(node -p "require('./package.json').version").cdx.json"
+
+      - name: Atestiguar el SBOM
+        uses: actions/attest-build-provenance@v1
+        with:
+          subject-path: 'engine/sbom-*.cdx.json'
+
+      # La procedencia sale sola: npm la genera y la firma, sin `--provenance`.
+      - name: Publicar en npm
+        run: npm publish --access public
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: 'engine/sbom-*.cdx.json'
+          generate_release_notes: true

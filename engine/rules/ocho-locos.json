@@ -1,0 +1,246 @@
+{
+  "format": "dotrino-cards/1",
+  "id": "ocho-locos",
+  "name": {
+    "es": "Ocho locos",
+    "en": "Crazy Eights"
+  },
+  "description": {
+    "es": "Tira una carta del mismo palo o del mismo número que la de arriba. El 8 vale siempre y eliges el palo. Si no puedes, robas. Gana quien se queda sin cartas.",
+    "en": "Play a card of the same suit or rank as the top one. An 8 always works and you pick the suit. If you can't, draw. First one out of cards wins."
+  },
+  "players": {
+    "min": 2,
+    "max": 6
+  },
+  "vars": {
+    "game": {
+      "suit": null,
+      "passes": 0
+    }
+  },
+  "zones": {
+    "deck": {
+      "owner": "shared",
+      "visibility": "none",
+      "label": {
+        "es": "Mazo",
+        "en": "Deck"
+      }
+    },
+    "pile": {
+      "owner": "shared",
+      "visibility": "all",
+      "layout": "stack",
+      "label": {
+        "es": "Montón",
+        "en": "Pile"
+      }
+    },
+    "hand": {
+      "owner": "player",
+      "visibility": "owner",
+      "label": {
+        "es": "Mano",
+        "en": "Hand"
+      }
+    }
+  },
+  "cards": [
+    {
+      "zone": "deck",
+      "product": [
+        [
+          {
+            "suit": "♠",
+            "red": false
+          },
+          {
+            "suit": "♥",
+            "red": true
+          },
+          {
+            "suit": "♦",
+            "red": true
+          },
+          {
+            "suit": "♣",
+            "red": false
+          }
+        ],
+        [
+          {
+            "rank": "A"
+          },
+          {
+            "rank": "2"
+          },
+          {
+            "rank": "3"
+          },
+          {
+            "rank": "4"
+          },
+          {
+            "rank": "5"
+          },
+          {
+            "rank": "6"
+          },
+          {
+            "rank": "7"
+          },
+          {
+            "rank": "8"
+          },
+          {
+            "rank": "9"
+          },
+          {
+            "rank": "10"
+          },
+          {
+            "rank": "J"
+          },
+          {
+            "rank": "Q"
+          },
+          {
+            "rank": "K"
+          }
+        ]
+      ]
+    }
+  ],
+  "functions": {
+    "fits": {
+      "params": [
+        "c"
+      ],
+      "body": "c.rank == '8' || c.suit == game.suit || c.rank == top(zone('pile')).rank"
+    }
+  },
+  "setup": [
+    {
+      "shuffle": "zone('deck')"
+    },
+    {
+      "deal": "count(players) == 2 ? 7 : 5",
+      "from": "zone('deck')",
+      "to": "hand"
+    },
+    {
+      "move": "top(zone('deck'))",
+      "to": "zone('pile')"
+    },
+    {
+      "set": "game.suit",
+      "to": "top(zone('pile')).suit"
+    }
+  ],
+  "turn": {
+    "phases": [
+      {
+        "id": "main",
+        "actions": [
+          "play",
+          "draw",
+          "pass"
+        ]
+      }
+    ]
+  },
+  "actions": {
+    "play": {
+      "label": {
+        "es": "Tirar",
+        "en": "Play"
+      },
+      "params": [
+        {
+          "name": "card",
+          "type": "card",
+          "label": {
+            "es": "Carta",
+            "en": "Card"
+          },
+          "options": "filter(zone('hand', me), c => fits(c))"
+        },
+        {
+          "name": "suit",
+          "type": "choice",
+          "label": {
+            "es": "Palo",
+            "en": "Suit"
+          },
+          "options": "card.rank == '8' ? ['♠', '♥', '♦', '♣'] : [card.suit]"
+        }
+      ],
+      "do": [
+        {
+          "move": "card",
+          "to": "zone('pile')"
+        },
+        {
+          "set": "game.suit",
+          "to": "suit"
+        },
+        {
+          "set": "game.passes",
+          "to": "0"
+        },
+        {
+          "log": "card.rank + card.suit"
+        },
+        {
+          "endTurn": true
+        }
+      ]
+    },
+    "draw": {
+      "label": {
+        "es": "Robar",
+        "en": "Draw"
+      },
+      "when": "!any(zone('hand', me), c => fits(c)) && zone('deck').count > 0",
+      "do": [
+        {
+          "move": "top(zone('deck'))",
+          "to": "zone('hand', me)"
+        }
+      ]
+    },
+    "pass": {
+      "label": {
+        "es": "Pasar",
+        "en": "Pass"
+      },
+      "when": "!any(zone('hand', me), c => fits(c)) && zone('deck').count == 0",
+      "do": [
+        {
+          "add": "game.passes",
+          "value": "1"
+        },
+        {
+          "endTurn": true
+        }
+      ]
+    }
+  },
+  "end": [
+    {
+      "if": "any(players, p => zone('hand', p).count == 0)",
+      "winners": "filter(players, p => zone('hand', p).count == 0)",
+      "reason": "empty-hand"
+    },
+    {
+      "if": "game.passes >= count(players)",
+      "winners": "filter(players, p => zone('hand', p).count == min(players, q => zone('hand', q).count))",
+      "reason": "blocked"
+    }
+  ],
+  "display": {
+    "title": "this.rank + this.suit",
+    "color": "this.red ? '#c0392b' : '#1f2933'"
+  }
+}

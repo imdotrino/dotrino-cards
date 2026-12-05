@@ -1,0 +1,645 @@
+{
+  "format": "dotrino-cards/1",
+  "id": "monstruos",
+  "name": {
+    "es": "Monstruos",
+    "en": "Monsters"
+  },
+  "description": {
+    "es": "Cada turno ganas un punto de energía más. Saca monstruos con tu energía y ataca: el héroe que llega a 0 de vida pierde. Los de Guardia se atacan primero.",
+    "en": "Each turn you get one more energy. Spend it on monsters and attack: the hero who drops to 0 life loses. Guard monsters must be attacked first."
+  },
+  "players": {
+    "min": 2,
+    "max": 4
+  },
+  "vars": {
+    "player": {
+      "life": 20,
+      "mana": 0,
+      "maxMana": 0
+    }
+  },
+  "zones": {
+    "deck": {
+      "owner": "player",
+      "visibility": "none",
+      "label": {
+        "es": "Mazo",
+        "en": "Deck"
+      }
+    },
+    "hand": {
+      "owner": "player",
+      "visibility": "owner",
+      "label": {
+        "es": "Mano",
+        "en": "Hand"
+      }
+    },
+    "board": {
+      "owner": "player",
+      "visibility": "all",
+      "layout": "row",
+      "label": {
+        "es": "Campo",
+        "en": "Field"
+      }
+    },
+    "grave": {
+      "owner": "player",
+      "visibility": "all",
+      "layout": "stack",
+      "label": {
+        "es": "Descarte",
+        "en": "Discard"
+      }
+    }
+  },
+  "cards": [
+    {
+      "name": {
+        "es": "Chispa",
+        "en": "Spark"
+      },
+      "cost": 1,
+      "attack": 1,
+      "hp": 1,
+      "color": "#f2a541",
+      "keywords": [
+        "prisa"
+      ],
+      "copies": 2,
+      "zone": "deck",
+      "text": {
+        "es": "Prisa: ataca el turno en que sale.",
+        "en": "Haste: attacks the turn it comes out."
+      }
+    },
+    {
+      "name": {
+        "es": "Musgo guardián",
+        "en": "Moss Warden"
+      },
+      "cost": 1,
+      "attack": 0,
+      "hp": 3,
+      "color": "#6a994e",
+      "keywords": [
+        "guardia"
+      ],
+      "copies": 2,
+      "zone": "deck",
+      "text": {
+        "es": "Guardia: hay que atacarlo primero.",
+        "en": "Guard: must be attacked first."
+      }
+    },
+    {
+      "name": {
+        "es": "Zorro de ceniza",
+        "en": "Ash Fox"
+      },
+      "cost": 2,
+      "attack": 2,
+      "hp": 2,
+      "color": "#bc4749",
+      "keywords": [],
+      "copies": 2,
+      "zone": "deck",
+      "text": {
+        "es": "Al salir: 1 de daño a cada héroe rival.",
+        "en": "On entry: 1 damage to each rival hero."
+      },
+      "triggers": [
+        {
+          "on": "move",
+          "if": "event.to.name == 'board'",
+          "do": [
+            {
+              "forEach": "opponents(me)",
+              "as": "p",
+              "do": [
+                {
+                  "add": "p.life",
+                  "value": "-1"
+                }
+              ]
+            },
+            {
+              "call": "cleanup"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": {
+        "es": "Erizo de cobre",
+        "en": "Copper Hedgehog"
+      },
+      "cost": 2,
+      "attack": 1,
+      "hp": 3,
+      "color": "#b5651d",
+      "keywords": [
+        "guardia"
+      ],
+      "copies": 2,
+      "zone": "deck",
+      "text": {
+        "es": "Guardia.",
+        "en": "Guard."
+      }
+    },
+    {
+      "name": {
+        "es": "Búho lector",
+        "en": "Reading Owl"
+      },
+      "cost": 2,
+      "attack": 1,
+      "hp": 2,
+      "color": "#7b6d8d",
+      "keywords": [],
+      "copies": 2,
+      "zone": "deck",
+      "text": {
+        "es": "Al salir: robas una carta.",
+        "en": "On entry: draw a card."
+      },
+      "triggers": [
+        {
+          "on": "move",
+          "if": "event.to.name == 'board' && zone('deck', me).count > 0",
+          "do": [
+            {
+              "move": "top(zone('deck', me))",
+              "to": "zone('hand', me)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": {
+        "es": "Lobo de niebla",
+        "en": "Mist Wolf"
+      },
+      "cost": 3,
+      "attack": 3,
+      "hp": 2,
+      "color": "#8d99ae",
+      "keywords": [
+        "prisa"
+      ],
+      "copies": 2,
+      "zone": "deck",
+      "text": {
+        "es": "Prisa.",
+        "en": "Haste."
+      }
+    },
+    {
+      "name": {
+        "es": "Tortuga de piedra",
+        "en": "Stone Turtle"
+      },
+      "cost": 3,
+      "attack": 2,
+      "hp": 5,
+      "color": "#606c38",
+      "keywords": [
+        "guardia"
+      ],
+      "copies": 2,
+      "zone": "deck",
+      "text": {
+        "es": "Guardia.",
+        "en": "Guard."
+      }
+    },
+    {
+      "name": {
+        "es": "Sapo curandero",
+        "en": "Healer Toad"
+      },
+      "cost": 3,
+      "attack": 2,
+      "hp": 3,
+      "color": "#2a9d8f",
+      "keywords": [],
+      "copies": 2,
+      "zone": "deck",
+      "text": {
+        "es": "Al empezar tu turno: tu héroe recupera 1.",
+        "en": "At the start of your turn: your hero heals 1."
+      },
+      "triggers": [
+        {
+          "on": "turnStart",
+          "while": "board",
+          "if": "event.player == me",
+          "do": [
+            {
+              "add": "me.life",
+              "value": "1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": {
+        "es": "Grulla de tormenta",
+        "en": "Storm Crane"
+      },
+      "cost": 4,
+      "attack": 3,
+      "hp": 3,
+      "color": "#457b9d",
+      "keywords": [],
+      "copies": 2,
+      "zone": "deck",
+      "text": {
+        "es": "Al salir: 2 de daño a un monstruo rival al azar.",
+        "en": "On entry: 2 damage to a random rival monster."
+      },
+      "triggers": [
+        {
+          "on": "move",
+          "if": "event.to.name == 'board'",
+          "do": [
+            {
+              "let": {
+                "ts": "flatMap(opponents(me), p => zone('board', p))"
+              }
+            },
+            {
+              "if": "count(ts) > 0",
+              "then": [
+                {
+                  "let": {
+                    "t": "ts[random(count(ts))]"
+                  }
+                },
+                {
+                  "add": "t.damage",
+                  "value": "2"
+                },
+                {
+                  "call": "cleanup"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": {
+        "es": "Oso de brasa",
+        "en": "Ember Bear"
+      },
+      "cost": 4,
+      "attack": 4,
+      "hp": 4,
+      "color": "#d62828",
+      "keywords": [],
+      "copies": 2,
+      "zone": "deck"
+    },
+    {
+      "name": {
+        "es": "Mantis de vidrio",
+        "en": "Glass Mantis"
+      },
+      "cost": 5,
+      "attack": 5,
+      "hp": 3,
+      "color": "#90be6d",
+      "keywords": [
+        "prisa"
+      ],
+      "copies": 2,
+      "zone": "deck",
+      "text": {
+        "es": "Prisa.",
+        "en": "Haste."
+      }
+    },
+    {
+      "name": {
+        "es": "Dragón de raíz",
+        "en": "Root Dragon"
+      },
+      "cost": 6,
+      "attack": 6,
+      "hp": 6,
+      "color": "#386641",
+      "keywords": [],
+      "copies": 2,
+      "zone": "deck",
+      "text": {
+        "es": "Al morir: tu héroe recupera 4.",
+        "en": "On death: your hero heals 4."
+      },
+      "triggers": [
+        {
+          "on": "move",
+          "if": "event.to.name == 'grave' && event.from.name == 'board'",
+          "do": [
+            {
+              "add": "me.life",
+              "value": "4"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "functions": {
+    "guards": {
+      "params": [
+        "p"
+      ],
+      "body": "flatMap(opponents(p), q => filter(zone('board', q), c => has(c, 'guardia')))"
+    },
+    "life": {
+      "params": [
+        "c"
+      ],
+      "body": "c.hp - c.damage"
+    }
+  },
+  "procedures": {
+    "cleanup": {
+      "params": [],
+      "do": [
+        {
+          "forEach": "filter(flatMap(players, p => zone('board', p)), c => life(c) <= 0)",
+          "as": "c",
+          "do": [
+            {
+              "move": "c",
+              "to": "zone('grave', c.owner)"
+            },
+            {
+              "log": "c.name"
+            }
+          ]
+        },
+        {
+          "forEach": "filter(players, p => p.life <= 0 && !p.out)",
+          "as": "p",
+          "do": [
+            {
+              "set": "p.out",
+              "to": "true"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "setup": [
+    {
+      "forEach": "players",
+      "as": "p",
+      "do": [
+        {
+          "shuffle": "zone('deck', p)"
+        },
+        {
+          "move": "top(zone('deck', p), 4)",
+          "to": "zone('hand', p)"
+        }
+      ]
+    }
+  ],
+  "turn": {
+    "first": "random(count(players))",
+    "phases": [
+      {
+        "id": "start",
+        "auto": true,
+        "enter": [
+          {
+            "set": "me.maxMana",
+            "to": "min(10, me.maxMana + 1)"
+          },
+          {
+            "set": "me.mana",
+            "to": "me.maxMana"
+          },
+          {
+            "forEach": "zone('board', me)",
+            "as": "c",
+            "do": [
+              {
+                "set": "c.ready",
+                "to": "true"
+              }
+            ]
+          },
+          {
+            "if": "zone('deck', me).count > 0",
+            "then": [
+              {
+                "move": "top(zone('deck', me))",
+                "to": "zone('hand', me)"
+              }
+            ],
+            "else": [
+              {
+                "add": "me.life",
+                "value": "-2"
+              },
+              {
+                "call": "cleanup"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "main",
+        "actions": [
+          "play",
+          "attack",
+          "finish"
+        ]
+      }
+    ]
+  },
+  "triggers": [
+    {
+      "on": "move",
+      "if": "event.to.name == 'board'",
+      "do": [
+        {
+          "set": "event.card.damage",
+          "to": "0"
+        },
+        {
+          "set": "event.card.ready",
+          "to": "has(event.card, 'prisa')"
+        }
+      ]
+    },
+    {
+      "on": "move",
+      "if": "event.to.name == 'grave'",
+      "do": [
+        {
+          "set": "event.card.damage",
+          "to": "0"
+        }
+      ]
+    }
+  ],
+  "actions": {
+    "play": {
+      "label": {
+        "es": "Sacar",
+        "en": "Play"
+      },
+      "when": "zone('board', me).count < 6",
+      "params": [
+        {
+          "name": "card",
+          "type": "card",
+          "label": {
+            "es": "Monstruo",
+            "en": "Monster"
+          },
+          "options": "filter(zone('hand', me), c => c.cost <= me.mana)"
+        }
+      ],
+      "do": [
+        {
+          "add": "me.mana",
+          "value": "-card.cost"
+        },
+        {
+          "move": "card",
+          "to": "zone('board', me)"
+        }
+      ]
+    },
+    "attack": {
+      "label": {
+        "es": "Atacar",
+        "en": "Attack"
+      },
+      "params": [
+        {
+          "name": "attacker",
+          "type": "card",
+          "label": {
+            "es": "Atacante",
+            "en": "Attacker"
+          },
+          "options": "filter(zone('board', me), c => c.ready && c.attack > 0)"
+        },
+        {
+          "name": "target",
+          "type": "target",
+          "label": {
+            "es": "Objetivo",
+            "en": "Target"
+          },
+          "options": "count(guards(me)) > 0 ? guards(me) : concat(flatMap(opponents(me), p => zone('board', p)), filter(opponents(me), p => !p.out))"
+        }
+      ],
+      "do": [
+        {
+          "set": "attacker.ready",
+          "to": "false"
+        },
+        {
+          "if": "isPlayer(target)",
+          "then": [
+            {
+              "add": "target.life",
+              "value": "-attacker.attack"
+            }
+          ],
+          "else": [
+            {
+              "add": "target.damage",
+              "value": "attacker.attack"
+            },
+            {
+              "add": "attacker.damage",
+              "value": "target.attack"
+            }
+          ]
+        },
+        {
+          "call": "cleanup"
+        }
+      ]
+    },
+    "finish": {
+      "label": {
+        "es": "Terminar turno",
+        "en": "End turn"
+      },
+      "do": [
+        {
+          "endTurn": true
+        }
+      ]
+    }
+  },
+  "display": {
+    "title": "this.name",
+    "text": "this.text",
+    "color": "this.color",
+    "stats": [
+      {
+        "label": {
+          "es": "Energía",
+          "en": "Energy"
+        },
+        "icon": "◆",
+        "value": "this.cost"
+      },
+      {
+        "label": {
+          "es": "Ataque",
+          "en": "Attack"
+        },
+        "icon": "⚔",
+        "value": "this.attack"
+      },
+      {
+        "label": {
+          "es": "Vida",
+          "en": "Life"
+        },
+        "icon": "♥",
+        "value": "this.damage == null ? this.hp : this.hp - this.damage"
+      }
+    ],
+    "player": [
+      {
+        "label": {
+          "es": "Vida",
+          "en": "Life"
+        },
+        "icon": "♥",
+        "value": "this.life"
+      },
+      {
+        "label": {
+          "es": "Energía",
+          "en": "Energy"
+        },
+        "icon": "◆",
+        "value": "this.mana + '/' + this.maxMana"
+      }
+    ]
+  }
+}
