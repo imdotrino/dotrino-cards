@@ -1,6 +1,6 @@
 {
   "name": "@dotrino/cards",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Card game engine driven by rules: cards, zones, turns, actions and triggers described as data (JSON), playable locally or online through @dotrino/lobby.",
   "type": "module",
   "main": "./src/index.js",
