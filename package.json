@@ -14,7 +14,10 @@
   },
   "dotrino": {
     "kind": "app",
-    "platforms": ["pwa"]
+    "platforms": [
+      "pwa"
+    ],
+    "site": "cards"
   },
   "dependencies": {
     "@dotrino/cards": "file:./engine",
