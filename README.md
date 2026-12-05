@@ -57,8 +57,9 @@ npm test             # las pruebas del motor
 npm run type-check
 ```
 
-Publicar el motor: subir `engine/package.json`, commit y tag `engine-vX.Y.Z`; lo publica
-`release.yml`. La app se despliega sola con cada push a `main` (`deploy.yml`).
+Publicar el motor: subir `engine/package.json`, commit y tag `engine-vX.Y.Z` (firmados); lo
+publica la forja (`dotrino.release` en `package.json`) y npm recibe la copia por `release.yml`. La
+app se despliega sola con cada push a `main`, también por la forja.
 
 ## Licencia
 

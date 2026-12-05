@@ -17,7 +17,12 @@
     "platforms": [
       "pwa"
     ],
-    "site": "cards"
+    "site": "cards",
+    "release": {
+      "tags": {
+        "engine-v": "engine"
+      }
+    }
   },
   "dependencies": {
     "@dotrino/cards": "file:./engine",
