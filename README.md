@@ -9,6 +9,7 @@ lo que hace cada carta se describen como datos, y la app los juega.
 > decisiones sobre ella también — qué compartes, con quién, cuándo y por qué. Sin
 > anuncios, sin cookies, sin rastreo de datos, sin vender tu identidad a nadie.
 
+**Cómo se usa:** [wiki.dotrino.com/apps/juegos](https://wiki.dotrino.com/apps/juegos/#cards).
 Este README es para quien desarrolla.
 
 ## Qué trae
