@@ -27,7 +27,7 @@
   "dependencies": {
     "@dotrino/cards": "file:./engine",
     "@dotrino/compat": "0.5.1",
-    "@dotrino/identity": "0.140.0",
+    "@dotrino/identity": "0.146.4",
     "@dotrino/install": "0.3.5",
     "@dotrino/nav": "0.3.3",
     "@dotrino/reputation": "0.12.6",
