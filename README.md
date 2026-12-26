@@ -28,7 +28,7 @@ Este README es para quien desarrolla.
 | Qué | Dónde |
 |---|---|
 | El motor y el lenguaje de reglas (paquete `@dotrino/cards`) | [`engine/`](engine/) — referencia del lenguaje en [`engine/LANGUAGE.md`](engine/LANGUAGE.md) |
-| Los juegos de fábrica | `engine/rules/*.json` |
+| Los juegos de fábrica | `engine/rules/`: `monsters.json`, `crazy-eights.json`, `cuarenta.json` |
 | La biblioteca (fábrica + almacén) | `src/lib/library.js` |
 | La mesa: pregunta al motor qué se puede hacer, con la vista del jugador | `src/components/Table.vue` |
 | Una carta (su cara sale de `display` de las reglas) | `src/components/CardView.vue` |
@@ -54,12 +54,16 @@ Este README es para quien desarrolla.
 npm install
 npm run dev          # https://localhost:3170
 npm test             # las pruebas del motor
-npm run type-check
+npm run type-check   # la app y el motor
 ```
 
-Publicar el motor: subir `engine/package.json`, commit y tag `engine-vX.Y.Z` (firmados); lo
-publica la forja (`dotrino.release` en `package.json`) y npm recibe la copia por `release.yml`. La
-app se despliega sola con cada push a `main`, también por la forja.
+El código es JavaScript con JSDoc comprobado por TypeScript (`checkJs`, `strict`). Los tipos del
+motor están en [`engine/src/index.d.ts`](engine/src/index.d.ts).
+
+Publicar el motor: subir `engine/package.json`, commit y tag `engine-vX.Y.Z` (firmados); la forja
+lo comprueba y lo publica en el espejo `dotrino-deps` (`dotrino.release` en `package.json`). La
+app se despliega con cada push a `main`, también por la forja, que antes corre `type-check` y
+`build`.
 
 ## Licencia
 

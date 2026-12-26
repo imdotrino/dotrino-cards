@@ -15,7 +15,7 @@ en [`LANGUAGE.md`](LANGUAGE.md) y hay tres juegos completos en [`rules/`](rules/
 
 ```js
 import { makeEngine, seededRng } from '@dotrino/cards'
-import rules from '@dotrino/cards/rules/ocho-locos.json' with { type: 'json' }
+import rules from '@dotrino/cards/rules/crazy-eights.json' with { type: 'json' }
 
 const engine = makeEngine(rules, { seats: ['p1', 'p2'] })
 const rng = seededRng(42)
@@ -38,15 +38,18 @@ engine.isOver(state)                                        // { winner, reason 
   misma partida.
 - **Sin `eval`**: las expresiones de las reglas se interpretan con un mini-lenguaje cerrado y con
   tope de pasos por jugada. Jugar las reglas de otra persona no ejecuta su código.
+- **Entre cuántos se juega** lo dice `players`: un rango (`{ "min": 2, "max": 4 }`) o solo ciertas
+  cantidades (`{ "counts": [2, 4] }`, como el Cuarenta). `playerCounts(rules)` da la lista y
+  `minPlayers(rules)`, la menor. Con otra cantidad, `initialState` lanza `bad-player-count`.
 - **Errores con código** (`RuleError.code`): `bad-rules` (con la ruta exacta del fallo),
-  `invalid-move`, `action-not-available`, `step-limit`…
+  `bad-player-count`, `invalid-move`, `action-not-available`, `step-limit`…
 
 ## Pruebas
 
 `npm test` juega partidas enteras de los tres juegos con jugadores al azar (2 y 4 jugadores),
 comprueba que la misma semilla da la misma partida y que la vista no enseña cartas ajenas. La
-captura del Cuarenta escrita en el lenguaje se contrastó con el motor original del Cuarenta en
-20 000 casos al azar, sin ninguna diferencia.
+captura del Cuarenta escrita en el lenguaje se compara en 3 000 casos con una función que prueba
+todas las formas de levantar.
 
 ## Licencia
 

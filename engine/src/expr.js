@@ -10,6 +10,12 @@
 // lambdas `x => expr` y `(a, b) => expr`, operadores ! - * / % + - < <= > >= == != && ||
 // y el ternario `c ? a : b`. `&&` y `||` cortocircuitan y devuelven booleano.
 
+/** @typedef {import('./index.js').ExprNode} ExprNode */
+/**
+ * @typedef {{ t: 'num', v: number, p: number } | { t: 'str' | 'id' | 'op', v: string, p: number } | { t: 'eof', v: null, p: number }} Token
+ */
+
+/** Un error de las reglas o de una jugada. Se decide por `code`, no por la frase. */
 export class RuleError extends Error {
   /** @param {string} code @param {string} [detail] */
   constructor (code, detail) {
@@ -22,9 +28,9 @@ export class RuleError extends Error {
 const OPS2 = ['=>', '==', '!=', '<=', '>=', '&&', '||']
 const OPS1 = ['+', '-', '*', '/', '%', '<', '>', '!', '?', ':', '.', ',', '(', ')', '[', ']']
 
-/** @param {string} src */
+/** @param {string} src @returns {Token[]} */
 function tokenize (src) {
-  /** @type {Array<{t: string, v: any, p: number}>} */
+  /** @type {Token[]} */
   const out = []
   let i = 0
   while (i < src.length) {
@@ -60,6 +66,7 @@ function tokenize (src) {
   return out
 }
 
+/** @type {Record<string, number | undefined>} */
 const BINARY = {
   '||': 1, '&&': 2, '==': 3, '!=': 3, '<': 4, '<=': 4, '>': 4, '>=': 4, '+': 5, '-': 5, '*': 6, '/': 6, '%': 6
 }
@@ -67,6 +74,7 @@ const BINARY = {
 /**
  * Parsea una expresión a un árbol. Los árboles se cachean por texto.
  * @param {string} src
+ * @returns {ExprNode}
  */
 export function parse (src) {
   if (typeof src !== 'string') throw new RuleError('bad-expression', 'expected a string')
@@ -84,18 +92,19 @@ export function parse (src) {
     k++
   }
 
-  // ¿empieza aquí una lambda? `x =>` o `(a, b) =>`
+  /** ¿empieza aquí una lambda? `x =>` o `(a, b) =>` @returns {string[] | null} */
   function lambdaParams () {
     const t = peek()
     if (t.t === 'id' && toks[k + 1].t === 'op' && toks[k + 1].v === '=>') { k += 2; return [t.v] }
     if (t.t === 'op' && t.v === '(') {
-      let j = k + 1; const names = []
+      let j = k + 1; const names = /** @type {string[]} */ ([])
       if (toks[j].t === 'op' && toks[j].v === ')') {
         j++
       } else {
         for (;;) {
-          if (toks[j].t !== 'id') return null
-          names.push(toks[j].v); j++
+          const tk = toks[j]
+          if (tk.t !== 'id') return null
+          names.push(tk.v); j++
           if (toks[j].t === 'op' && toks[j].v === ',') { j++; continue }
           if (toks[j].t === 'op' && toks[j].v === ')') { j++; break }
           return null
@@ -106,12 +115,13 @@ export function parse (src) {
     return null
   }
 
-  /** @returns {any} */
+  /** @returns {ExprNode} */
   function expr () {
     const params = lambdaParams()
     if (params) return { k: 'lambda', params, body: expr() }
     return ternary()
   }
+  /** @returns {ExprNode} */
   function ternary () {
     const c = binary(1)
     if (isOp('?')) {
@@ -121,25 +131,26 @@ export function parse (src) {
     }
     return c
   }
-  /** @param {number} min */
+  /** @param {number} min @returns {ExprNode} */
   function binary (min) {
     let left = unary()
     for (;;) {
       const t = peek()
-      const prec = t.t === 'op' ? /** @type {any} */ (BINARY)[t.v] : undefined
+      if (t.t !== 'op') return left
+      const prec = BINARY[t.v]
       if (prec === undefined || prec < min) return left
       k++
       const right = binary(prec + 1)
       left = { k: 'bin', op: t.v, a: left, b: right }
     }
   }
-  /** @returns {any} */
+  /** @returns {ExprNode} */
   function unary () {
     if (isOp('!')) { k++; return { k: 'not', a: unary() } }
     if (isOp('-')) { k++; return { k: 'neg', a: unary() } }
     return postfix(primary())
   }
-  /** @param {any} node */
+  /** @param {ExprNode} node @returns {ExprNode} */
   function postfix (node) {
     for (;;) {
       if (isOp('.')) {
@@ -151,7 +162,7 @@ export function parse (src) {
         k++; const i = expr(); expect(']')
         node = { k: 'idx', o: node, i }
       } else if (isOp('(')) {
-        k++; const args = []
+        k++; const args = /** @type {ExprNode[]} */ ([])
         if (!isOp(')')) {
           for (;;) { args.push(expr()); if (isOp(',')) { k++; continue } break }
         }
@@ -162,6 +173,7 @@ export function parse (src) {
       }
     }
   }
+  /** @returns {ExprNode} */
   function primary () {
     const t = next()
     if (t.t === 'num' || t.t === 'str') return { k: 'lit', v: t.v }
@@ -173,7 +185,7 @@ export function parse (src) {
     }
     if (t.t === 'op' && t.v === '(') { const e = expr(); expect(')'); return e }
     if (t.t === 'op' && t.v === '[') {
-      const items = []
+      const items = /** @type {ExprNode[]} */ ([])
       if (!isOp(']')) {
         for (;;) { items.push(expr()); if (isOp(',')) { k++; continue } break }
       }
@@ -189,21 +201,22 @@ export function parse (src) {
   return tree
 }
 
-/** @type {Map<string, any>} */
+/** @type {Map<string, ExprNode>} */
 const CACHE = new Map()
 
 /** Tope de pasos de una jugada entera (todas las expresiones y efectos que dispara). */
 export class StepBudget {
   /** @param {number} limit */
   constructor (limit) { this.left = limit }
+  /** @returns {void} */
   tick () { if (--this.left < 0) throw new RuleError('step-limit', 'the rules took too many steps') }
 }
 
 /** Ámbito encadenado: un nombre se busca aquí y luego en el padre. */
 export class Scope {
-  /** @param {Record<string, any>} vars @param {Scope | null} [parent] */
+  /** @param {Record<string, unknown>} vars @param {Scope | null} [parent] */
   constructor (vars, parent = null) { this.vars = vars; this.parent = parent }
-  /** @param {string} name */
+  /** @param {string} name @returns {{ found: boolean, value: unknown }} */
   lookup (name) {
     /** @type {Scope | null} */
     let s = this
@@ -213,7 +226,7 @@ export class Scope {
     }
     return { found: false, value: undefined }
   }
-  /** @param {Record<string, any>} vars */
+  /** @param {Record<string, unknown>} vars @returns {Scope} */
   child (vars) { return new Scope(vars, this) }
 }
 
@@ -221,17 +234,19 @@ export class Scope {
  * El intérprete necesita del motor: cómo leer una propiedad de sus objetos, qué
  * funciones existen y el tope de pasos.
  * @typedef {object} Host
- * @property {(obj: any, name: string) => any} get
- * @property {Record<string, (...args: any[]) => any>} builtins
+ * @property {(obj: unknown, name: string) => unknown} get
+ * @property {Record<string, (...args: unknown[]) => unknown>} builtins
  * @property {StepBudget} budget
- * @property {(fn: any, args: any[]) => any} call  llama a una lambda o función de las reglas
+ * @property {(fn: unknown, args: unknown[]) => unknown} call  llama a una lambda o función de las reglas
  */
 
 /**
- * @param {any} node
+ * El valor de una expresión. Lo que sale depende de las reglas: es `unknown` y quien lo usa
+ * comprueba qué es.
+ * @param {ExprNode} node
  * @param {Scope} scope
  * @param {Host} host
- * @returns {any}
+ * @returns {unknown}
  */
 export function evaluate (node, scope, host) {
   host.budget.tick()
@@ -243,7 +258,7 @@ export function evaluate (node, scope, host) {
       if (host.builtins[node.name]) return { builtin: node.name }
       throw new RuleError('unknown-name', node.name)
     }
-    case 'list': return node.items.map((/** @type {any} */ n) => evaluate(n, scope, host))
+    case 'list': return node.items.map((n) => evaluate(n, scope, host))
     case 'get': {
       const o = evaluate(node.o, scope, host)
       if (o == null) throw new RuleError('null-access', `.${node.name} of null`)
@@ -252,7 +267,7 @@ export function evaluate (node, scope, host) {
     case 'idx': {
       const o = evaluate(node.o, scope, host)
       const i = evaluate(node.i, scope, host)
-      if (Array.isArray(o)) return o[i] ?? null
+      if (Array.isArray(o)) return o[/** @type {number} */ (i)] ?? null
       if (o == null) throw new RuleError('null-access', `[${i}] of null`)
       return host.get(o, String(i))
     }
@@ -281,7 +296,7 @@ export function evaluate (node, scope, host) {
       throw new RuleError('bad-expression', node.op)
     }
     case 'call': {
-      const args = node.args.map((/** @type {any} */ n) => evaluate(n, scope, host))
+      const args = node.args.map((n) => evaluate(n, scope, host))
       // `lista.filter(f)` es `filter(lista, f)`: una función del lenguaje usada como método.
       if (node.f.k === 'get') {
         const o = evaluate(node.f.o, scope, host)
@@ -289,20 +304,25 @@ export function evaluate (node, scope, host) {
         return host.call(host.get(o, node.f.name), args)
       }
       const f = evaluate(node.f, scope, host)
-      if (f && f.builtin) return host.builtins[f.builtin](...args)
+      if (isBuiltin(f)) return host.builtins[f.builtin](...args)
       return host.call(f, args)
     }
   }
-  throw new RuleError('bad-expression', `node ${node.k}`)
+  throw new RuleError('bad-expression', `node ${/** @type {ExprNode} */ (node).k}`)
 }
 
-/** @param {any} v */
+/** ¿Es una función del lenguaje nombrada sin llamarla? @param {unknown} f @returns {f is { builtin: string }} */
+function isBuiltin (f) {
+  return !!f && !!(/** @type {{ builtin?: unknown }} */ (f).builtin)
+}
+
+/** Lo que cuenta como verdadero: una lista, si no está vacía. @param {unknown} v @returns {boolean} */
 export function truthy (v) {
   if (Array.isArray(v)) return v.length > 0
   return !!v
 }
 
-/** @param {any} v */
+/** @param {unknown} v @returns {number} */
 function num (v) {
   if (typeof v === 'number') return v
   if (typeof v === 'boolean') return v ? 1 : 0
@@ -310,11 +330,12 @@ function num (v) {
   throw new RuleError('not-a-number', JSON.stringify(v).slice(0, 40))
 }
 
-/** Igualdad: cartas y jugadores se comparan por id, el resto por valor. */
-/** @param {any} a @param {any} b */
+/** Igualdad: cartas y jugadores se comparan por id, el resto por valor. @param {unknown} a @param {unknown} b @returns {boolean} */
 export function same (a, b) {
   if (a === b) return true
   if (a == null || b == null) return a == b // eslint-disable-line eqeqeq
-  if (typeof a === 'object' && typeof b === 'object' && a.id !== undefined && b.id !== undefined) return a.id === b.id
-  return false
+  if (typeof a !== 'object' || typeof b !== 'object') return false
+  const x = /** @type {{ id?: unknown }} */ (a)
+  const y = /** @type {{ id?: unknown }} */ (b)
+  return x.id !== undefined && y.id !== undefined && x.id === y.id
 }

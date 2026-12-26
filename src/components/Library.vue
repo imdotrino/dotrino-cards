@@ -1,7 +1,7 @@
 <script setup>
 // La biblioteca: los juegos que vienen con la app y los tuyos. Pantalla administrativa (§5.1).
 import { ref } from 'vue'
-import { t, tx } from '../i18n.js'
+import { t, tx, playersText } from '../i18n.js'
 
 defineProps({
   factory: { type: /** @type {import('vue').PropType<import('../types').Game[]>} */ (Array), required: true },
@@ -12,12 +12,6 @@ const emit = defineEmits(['play', 'edit', 'copy', 'remove', 'retry'])
 
 /** Juego que se está por borrar (diálogo de confirmación propio, nunca confirm()). */
 const confirming = ref(/** @type {import('../types').Game | null} */ (null))
-
-/** @param {import('../types').Game} g */
-function players (g) {
-  const { min, max } = g.rules.players
-  return min === max ? t('library.playersOne', { n: min }) : t('library.players', { min, max })
-}
 </script>
 
 <template>
@@ -27,7 +21,7 @@ function players (g) {
       <li v-for="g in factory" :key="g.id" class="game" :data-game-id="g.id">
         <div class="head">
           <strong>{{ tx(g.rules.name) }}</strong>
-          <span class="muted">{{ players(g) }}</span>
+          <span class="muted">{{ playersText(g.rules) }}</span>
         </div>
         <p class="desc">{{ tx(g.rules.description) }}</p>
         <div class="buttons">
@@ -47,7 +41,7 @@ function players (g) {
       <li v-for="g in mine" :key="g.id" class="game" :data-game-id="g.id">
         <div class="head">
           <strong>{{ tx(g.rules.name) }}</strong>
-          <span class="muted">{{ players(g) }}</span>
+          <span class="muted">{{ playersText(g.rules) }}</span>
           <button type="button" class="x" :aria-label="t('library.remove')" :title="t('library.remove')" :data-testid="`remove-${g.id}`" @click="confirming = g">✕</button>
         </div>
         <p class="desc">{{ tx(g.rules.description) }}</p>

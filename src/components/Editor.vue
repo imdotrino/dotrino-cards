@@ -1,8 +1,8 @@
 <script setup>
 // Editor de un juego: el JSON de las reglas, validado mientras se escribe.
 import { ref, computed } from 'vue'
-import { compile } from '@dotrino/cards'
-import { t, tx, lang, errorText } from '../i18n.js'
+import { compile, countCards, minPlayers } from '@dotrino/cards'
+import { t, tx, lang, errorText, playersText } from '../i18n.js'
 import { aiPrompt } from '../lib/aiPrompt.js'
 
 const props = defineProps({
@@ -37,14 +37,10 @@ const name = computed({
 const summary = computed(() => {
   const r = rules.value
   if (!r) return []
-  const p = r.players.min
-  const perPlayer = (/** @type {Record<string, unknown>} */ c) => r.zones[String(c.zone || 'deck')]?.owner === 'player'
-  const n = r.cards.reduce((acc, c) => {
-    const variants = Array.isArray(c.product) ? c.product.reduce((a, l) => a * (Array.isArray(l) ? l.length : 1), 1) : 1
-    return acc + variants * Number(c.copies ?? 1) * (perPlayer(c) ? p : 1)
-  }, 0)
+  const p = minPlayers(r)
   return [
-    t('editor.cardsCount', { n, p }),
+    playersText(r),
+    t('editor.cardsCount', { n: countCards(r, p), p }),
     t('editor.zones', { list: Object.entries(r.zones).map(([k, z]) => tx(z.label) || k).join(', ') }),
     t('editor.phases', { list: r.turn.phases.map((ph) => tx(ph.label) || ph.id).join(' → ') }),
     t('editor.actions', { list: Object.entries(r.actions || {}).map(([k, a]) => tx(a.label) || k).join(', ') }),

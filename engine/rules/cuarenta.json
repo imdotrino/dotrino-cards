@@ -6,16 +6,18 @@
     "en": "Cuarenta (40)"
   },
   "description": {
-    "es": "El juego de naipes del Ecuador, por equipos. Levanta cartas de la mesa con la del mismo valor (o con dos que sumen ese valor) y sigue la escalera. Caída y limpia valen 2. Gana el equipo que llega a 40.",
-    "en": "Ecuador's card game, in teams. Capture table cards with one of the same value (or two that add up to it) and keep the run going. Caída and limpia are worth 2. First team to 40 wins."
+    "es": "El juego de naipes del Ecuador, entre 2 o entre 4 en parejas. Levanta cartas de la mesa con la del mismo valor (o con dos que sumen ese valor) y sigue la escalera. Caída y limpia valen 2. Gana el equipo que llega a 40.",
+    "en": "Ecuador's card game, for 2 players or for 4 in pairs. Capture table cards with one of the same value (or two that add up to it) and keep the run going. Caída and limpia are worth 2. First team to 40 wins."
   },
   "notes": {
     "es": "Versión de reglas: sin corte inicial, sin ventana de robo y sin cartas expuestas fuera de turno.",
     "en": "Rules version: no initial cut, no steal window and no out-of-turn exposed cards."
   },
   "players": {
-    "min": 2,
-    "max": 4
+    "counts": [
+      2,
+      4
+    ]
   },
   "teams": 2,
   "vars": {
@@ -144,10 +146,16 @@
     "fillsRun": {
       "params": [
         "cards",
-        "v",
-        "atBase"
+        "v"
       ],
-      "body": "count(cards) == 0 || any(cards, c => c.seq == v && fillsRun(without(cards, c), v + 1, false)) || (atBase && v <= 7 && any(cards, a => a.sum != null && any(without(cards, a), b => b.sum != null && a.sum + b.sum == v && fillsRun(without(cards, [a, b]), v + 1, false))))"
+      "body": "count(cards) == 0 || any(cards, c => c.seq == v && isRun(without(cards, c), v + 1)) || (v <= 7 && any(cards, a => a.sum != null && any(without(cards, a), b => b.sum != null && a.sum + b.sum == v && isRun(without(cards, [a, b]), v + 1))))"
+    },
+    "isRun": {
+      "params": [
+        "cards",
+        "v"
+      ],
+      "body": "v + count(cards) <= 11 && all(range(v, v + count(cards)), n => any(cards, c => c.seq == n))"
     },
     "teamCount": {
       "params": [
@@ -155,7 +163,7 @@
       ],
       "body": "sum(filter(players, p => p.team == t), p => zone('pile', p).count)"
     },
-    "carton": {
+    "capturedPoints": {
       "params": [
         "n"
       ],
@@ -240,7 +248,7 @@
                       "then": [
                         {
                           "add": "game.score[t]",
-                          "value": "carton(teamCount(t))"
+                          "value": "capturedPoints(teamCount(t))"
                         }
                       ]
                     }
@@ -326,7 +334,7 @@
           "options": "zone('table')"
         }
       ],
-      "if": "count(captured) == 0 || fillsRun(captured, card.seq, true)",
+      "if": "count(captured) == 0 || fillsRun(captured, card.seq)",
       "error": "bad-capture",
       "onInvalid": [
         {
@@ -378,7 +386,7 @@
           "else": [
             {
               "let": {
-                "caida": "game.lastCard != null && any(captured, c => c.id == game.lastCard && c.seq == card.seq)"
+                "isFallCapture": "game.lastCard != null && any(captured, c => c.id == game.lastCard && c.seq == card.seq)"
               }
             },
             {
@@ -390,7 +398,7 @@
               "to": "zone('pile', me)"
             },
             {
-              "if": "caida",
+              "if": "isFallCapture",
               "then": [
                 {
                   "add": "game.score[me.team]",

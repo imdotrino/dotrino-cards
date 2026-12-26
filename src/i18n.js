@@ -171,7 +171,7 @@ function initialLang () {
   return (navigator.language || 'es').toLowerCase().startsWith('es') ? 'es' : 'en'
 }
 
-/** @param {unknown} l */
+/** @param {unknown} l @returns {void} */
 export function setLang (l) {
   if (l !== 'es' && l !== 'en') throw new Error(`unsupported language: ${l}`)
   lang.value = l
@@ -209,6 +209,17 @@ export function tx (v) {
     return s == null ? '' : String(s)
   }
   return String(v)
+}
+
+/**
+ * Entre cuántos se juega: «2–4 jugadores», «2 jugadores» o «2 o 4 jugadores».
+ * @param {import('@dotrino/cards').Rules} rules
+ * @returns {string}
+ */
+export function playersText (rules) {
+  const { min, max, counts } = rules.players
+  if (counts) return t('library.playersOne', { n: new Intl.ListFormat(lang.value, { type: 'disjunction' }).format(counts.map(String)) })
+  return min === max ? t('library.playersOne', { n: min }) : t('library.players', { min, max })
 }
 
 /**

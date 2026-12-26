@@ -9,7 +9,7 @@ Un juego es un objeto JSON. Todo lo que va entre comillas en un campo de expresi
 |---|---|
 | `format` | siempre `"dotrino-cards/1"` |
 | `id`, `name`, `description`, `notes` | identificador y textos. Un texto puede ser `"Hola"` o `{ "es": "Hola", "en": "Hello" }` |
-| `players` | `{ "min": 2, "max": 4 }` |
+| `players` | entre cuántos se juega: un rango, `{ "min": 2, "max": 4 }`, o solo ciertas cantidades, `{ "counts": [2, 4] }` (de menor a mayor, sin repetir). Uno u otro, no los dos |
 | `teams` | opcional: número de equipos; los jugadores se reparten alternando (0, 1, 0, 1…) y `player.team` dice el suyo |
 | `vars` | valores de partida: `{ "game": { "ronda": 0 }, "player": { "vida": 20 } }`. Se leen como `game.ronda` y `me.vida` |
 | `zones` | dónde puede estar una carta (ver abajo) |
@@ -46,7 +46,7 @@ Cada entrada de `cards` es una plantilla. Sus campos son las propiedades de la c
 - `zone`: zona donde empieza (por defecto `deck`). Si es de jugador, **cada jugador** recibe sus copias.
 - `copies`: cuántas copias (por defecto 1).
 - `product`: genera la baraja combinando listas: `[[{"suit":"♠"},{"suit":"♥"}], [{"rank":"A"},{"rank":"2"}]]` da 4 cartas.
-- `keywords`: lista de palabras clave; `has(carta, 'prisa')` las consulta.
+- `keywords`: lista de palabras clave; `has(carta, 'haste')` las consulta.
 - `triggers`: disparadores de la carta. Dentro, `this` es la carta y `me` su dueño. Sin `while`
   solo saltan con eventos de esa carta; con `"while": "board"` saltan con cualquier evento
   mientras la carta está en esa zona.

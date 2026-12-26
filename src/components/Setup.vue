@@ -1,15 +1,15 @@
 <script setup>
 // Antes de jugar: cuántos juegan.
 import { ref } from 'vue'
+import { playerCounts } from '@dotrino/cards'
 import { t, tx } from '../i18n.js'
 
 const props = defineProps({
   game: { type: /** @type {import('vue').PropType<import('../types').Game>} */ (Object), required: true },
 })
 const emit = defineEmits(['start', 'cancel'])
-const { min, max } = props.game.rules.players
-const n = ref(Math.max(min, Math.min(2, max)))
-const counts = Array.from({ length: max - min + 1 }, (_, i) => min + i)
+const counts = playerCounts(props.game.rules)
+const n = ref(counts.includes(2) ? 2 : counts[0])
 </script>
 
 <template>

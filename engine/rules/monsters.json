@@ -1,6 +1,6 @@
 {
   "format": "dotrino-cards/1",
-  "id": "monstruos",
+  "id": "monsters",
   "name": {
     "es": "Monstruos",
     "en": "Monsters"
@@ -67,7 +67,7 @@
       "hp": 1,
       "color": "#f2a541",
       "keywords": [
-        "prisa"
+        "haste"
       ],
       "copies": 2,
       "zone": "deck",
@@ -86,7 +86,7 @@
       "hp": 3,
       "color": "#6a994e",
       "keywords": [
-        "guardia"
+        "guard"
       ],
       "copies": 2,
       "zone": "deck",
@@ -143,7 +143,7 @@
       "hp": 3,
       "color": "#b5651d",
       "keywords": [
-        "guardia"
+        "guard"
       ],
       "copies": 2,
       "zone": "deck",
@@ -191,7 +191,7 @@
       "hp": 2,
       "color": "#8d99ae",
       "keywords": [
-        "prisa"
+        "haste"
       ],
       "copies": 2,
       "zone": "deck",
@@ -210,7 +210,7 @@
       "hp": 5,
       "color": "#606c38",
       "keywords": [
-        "guardia"
+        "guard"
       ],
       "copies": 2,
       "zone": "deck",
@@ -319,7 +319,7 @@
       "hp": 3,
       "color": "#90be6d",
       "keywords": [
-        "prisa"
+        "haste"
       ],
       "copies": 2,
       "zone": "deck",
@@ -363,7 +363,7 @@
       "params": [
         "p"
       ],
-      "body": "flatMap(opponents(p), q => filter(zone('board', q), c => has(c, 'guardia')))"
+      "body": "flatMap(opponents(p), q => filter(zone('board', q), c => has(c, 'guard')))"
     },
     "life": {
       "params": [
@@ -483,7 +483,7 @@
         },
         {
           "set": "event.card.ready",
-          "to": "has(event.card, 'prisa')"
+          "to": "has(event.card, 'haste')"
         }
       ]
     },

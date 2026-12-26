@@ -1,11 +1,12 @@
 // Instrucciones para que una IA escriba un juego en el formato de @dotrino/cards. Se copian
 // al portapapeles: la app no habla con ninguna IA.
 import language from '@dotrino/cards/LANGUAGE.md?raw'
-import example from '@dotrino/cards/rules/ocho-locos.json?raw'
+import example from '@dotrino/cards/rules/crazy-eights.json?raw'
 
 /**
  * @param {'es' | 'en'} lang
  * @param {string} current las reglas que hay ahora en el editor
+ * @returns {string}
  */
 export function aiPrompt (lang, current) {
   const head = lang === 'es'

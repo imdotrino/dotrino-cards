@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import '@dotrino/topbar'
+import { minPlayers } from '@dotrino/cards'
 import { useBackLayer } from '@dotrino/nav/vue'
 import { lang, setLang, t, tx, errorText } from './i18n.js'
 import { getIdentity } from './services/identity.js'
@@ -89,7 +90,7 @@ function test (rules) {
   if (!g) return
   current.value = { ...g, rules }
   fromEditor.value = true
-  players.value = rules.players.min
+  players.value = minPlayers(rules)
   screen.value = 'play'
 }
 

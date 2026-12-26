@@ -5,8 +5,8 @@
 // Los de fábrica no se guardan: vienen en @dotrino/cards. El almacén fusiona por id y
 // entre aparatos gana el `ts` más alto.
 import { compile } from '@dotrino/cards'
-import monstruos from '@dotrino/cards/rules/monstruos.json'
-import ochoLocos from '@dotrino/cards/rules/ocho-locos.json'
+import monsters from '@dotrino/cards/rules/monsters.json'
+import crazyEights from '@dotrino/cards/rules/crazy-eights.json'
 import cuarenta from '@dotrino/cards/rules/cuarenta.json'
 import { getStore } from '../services/store.js'
 
@@ -16,7 +16,7 @@ import { getStore } from '../services/store.js'
 export const GAMES = 'cards.games'
 
 /** @type {Game[]} */
-export const FACTORY = [monstruos, ochoLocos, cuarenta].map((r) => ({
+export const FACTORY = [monsters, crazyEights, cuarenta].map((r) => ({
   id: `factory:${r.id}`,
   rules: /** @type {Rules} */ (/** @type {unknown} */ (r)),
   factory: true,
@@ -63,7 +63,7 @@ export async function saveGame (draft) {
   return game
 }
 
-/** @param {string} id */
+/** @param {string} id @returns {Promise<void>} */
 export async function removeGame (id) {
   const store = await getStore()
   // Deja lápida: el juego no vuelve desde la bóveda ni desde otro aparato.
